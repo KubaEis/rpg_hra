@@ -4,110 +4,113 @@ public class Game {
 
     Scanner sc = new Scanner(System.in);
 
-    // Postup metody: jméno → vytvoření postavy → staty → itemy → menu
-    public void start() {
+    public void start() throws InterruptedException {
         System.out.println("Program začal.");
-        // 🎓 ZÁKLAD 6: načtení jména
         System.out.println("Zadej jméno:");
-        String name = "";
+        String name;
+        String input = sc.nextLine();
+        name = input.trim();
+        if (!name.isEmpty()) {
+            name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+        }
 
-        // TODO načti jméno (patří do 🎓 ZÁKLAD 6)
+        Character player = new Character(name);
 
-        /* 🎓 ZÁKLAD 3: úprava jména
-          - odstraň mezery na začátku a konci (trim())
-         - nastav první písmeno jako velké */
+        player.generateStats();
 
-        // TODO uprav name (patří do 🎓 ZÁKLAD 6)
+        for (int i = 0;i < 3;i++){
+            player.addItem("item"+i);
+        }
 
-
-        // 🎓 ZÁKLAD 8: vytvoř hráče (vytvoř novou instanci Character se jménem hráče)
-        Character player = null;
-
-        // 🎓 ZÁKLAD 9: vygeneruj staty hráče (generateStats())
-
-        /* 🎓 ZÁKLAD 10: načti 3 itemy
-         hint: zkus použít for cyklus */
-
-
-        int choice = 5;
+        int choice;
         System.out.println();
 
-        // 🎓 ZÁKLAD 11: menu
         do {
             System.out.println("-------------------------------------------------------------------");
             System.out.println("1 - vypiš postavu");
             System.out.println("2 - souboj");
-
-            /* ⭐ BONUS 3: přidávání a odebrání itemů uživatelem pomocí menu - zde jen odkomentuj, více níže
             System.out.println("3 - přidej item");
-            System.out.println("4 - odeber item"); */
-
+            System.out.println("4 - odeber item");
             System.out.println("5 - konec");
             System.out.println("-------------------------------------------------------------------");
-            // TODO načti volbu (patří do 🎓 ZÁKLAD 11)
-
+            System.out.println("Volba: ");
+            choice = sc.nextInt();
 
             if (choice == 1) {
-                // TODO vypiš postavu (patří do 🎓 ZÁKLAD 11)
+                player.printInfo();
             }
 
             if (choice == 2) {
-                // TODO vytvoř nepřítele (Character) (patří do 🎓 ZÁKLAD 11)
-                // TODO zavolej fight() (patří do 🎓 ZÁKLAD 11)
+                Character enemy = new Character("monstrum");
+                enemy.generateStats();
+                fight(player,enemy);
             }
 
-            // ⭐ BONUS 3:
             if (choice == 3) {
-                // TODO načti item a přidej ho (patří do ⭐ BONUS 3)
+                System.out.println("Zadej název itemu:");
+                sc.nextLine();
+                String newItem = sc.nextLine();
+                player.addItem(newItem);
+                System.out.println("Item přidán.");
             }
 
             if (choice == 4) {
-                // TODO načti index a odeber item (patří do ⭐ BONUS 3)
+                System.out.println("Zadej pozici (index) itemu k odebrání:");
+                int index = sc.nextInt();
+                player.removeItem(index);
+                System.out.println("Item odebrán.");
             }
 
             System.out.println();
         } while (choice != 5);
-
         System.out.println("Program skončil.");
     }
-
-    /**
-     * 🎓 ZÁKLAD 12: metoda fight
-     *
-     * Metoda simuluje souboj mezi dvěma postavami.
-     * Postavy se střídají v útocích, dokud mají oba více než 0 HP.
-     *
-     * Průběh:
-     * - nejdříve útočí postava {@code a} na {@code b}
-     * - pokud {@code b} přežije, útočí zpět na {@code a}
-     *
-     * ⭐ BONUS 4:
-     * - kritický zásah (20% šance na vyšší poškození)
-     *
-     * ⭐ BONUS 5:
-     * - pokud má postava item "lektvar", může se vyléčit
-     *
-     * Na konci metoda vypíše vítěze.
-     *
-     * @param a první postava (začíná)
-     * @param b druhá postava
-     */
-    public void fight(Character a, Character b) {
-
+    public void fight(Character a, Character b) throws InterruptedException {
+        Random rand = new Random();
+        int poradi = 1;
         System.out.println("Souboj začíná!");
 
-        /* hint: zkus použít while cyklus
-         - cyklus běží dokud mají oba HP > 0
-         - a útočí na b  ( patří do 🎓 ZÁKLAD 12)*/
-
-        // ⭐ BONUS 4: kritický zásah =  s pravděpodobností 20 % způsobí 3x vyšší poškození
-
-        // TODO kontrola jestli b žije (patří do 🎓 ZÁKLAD 12)
-
-        // ⭐ BONUS 5: pokud má hráč "lektvar", může se vyléčit (čili v poli item, položku s nazvem "lektvar")
-
-        // TODO b útočí na a (patří do 🎓 ZÁKLAD 12)
-
-        // TODO výpis vítěze (patří do 🎓 ZÁKLAD 12)
+        while (a.getHp() > 0 && b.getHp() > 0) {
+            if(poradi == 1){
+                for(int i = 0;i < a.getInventory().size();i++){
+                    if (a.getInventory().get(i).equalsIgnoreCase("lektvar")){
+                        a.setHp(a.getHp() + 5);
+                    }
+                }
+                System.out.println(a.getName() + " útočí na " + b.getName());
+                int damage = a.getAttack();
+                if (rand.nextInt(100) < 20) {
+                    damage *= 3;
+                    System.out.println("!!! KRITICKÝ ZÁSAH !!!");
+                }
+                b.setHp(b.getHp() - damage);
+                System.out.println(a.getName() + " udelil " + a.getAttack() + " poskozeni ");
+                System.out.println(b.getName() + " ma " + b.getHp() + " zivotu");
+                Thread.sleep(1000);
+                poradi = 2;
+            }else{
+                for(int i = 0;i < b.getInventory().size();i++){
+                    if (b.getInventory().get(i).equalsIgnoreCase("lektvar")){
+                        b.setHp(a.getHp() + 5);
+                    }
+                }
+                System.out.println(b.getName() + " útočí na " + a.getName());
+                int damage = b.getAttack();
+                if (rand.nextInt(100) < 20) {
+                    damage *= 3;
+                    System.out.println("!!! KRITICKÝ ZÁSAH !!!");
+                }
+                a.setHp(a.getHp() - damage);
+                System.out.println(b.getName() + " udelil " + b.getAttack() + " poskozeni ");
+                System.out.println(a.getName() + " ma " + a.getHp() + " zivotu");
+                Thread.sleep(1000);
+                poradi = 1;
+            }
+        }
+        if (a.getHp() > 0) {
+            System.out.println(a.getName() + " Vyhral");
+        }else{
+            System.out.println(b.getName() + " Vyhral");
+        }
     }
 }

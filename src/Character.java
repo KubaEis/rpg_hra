@@ -1,43 +1,58 @@
+import java.util.ArrayList;
+import java.util.Random;
+
 public class Character {
+    Random rand = new Random();
+    private String name;
+    private int hp;
+    private int attack;
+    private ArrayList<String> inventory;
 
-    /* 🎓 ZÁKLAD 1: vytvoř atributy
-     name (String)
-     hp (int)
-     attack (int)
-     inventory (ArrayList<String>) */
 
-
-    // 🎓 ZÁKLAD 2: konstruktor
-    // nastav jméno a vytvoř prázdný inventář
     public Character(String name) {
-
+        this.name = name;
+        inventory = new ArrayList<>();
     }
 
-    /*
-     * 🎓 ZÁKLAD 4:vygeneruje náhodné základní statistiky postavy.
-     * hp v rozsahu: 50–100
-     * attack v rozsahu: 5–20
-     * hint: zkus použít Random
-     */
     public void generateStats() {
-
+        hp = rand.nextInt(50,101);
+        attack =  rand.nextInt(5,20);
     }
 
-    // 🎓 ZÁKLAD 2: přidání itemu do inventory
     public void addItem(String item) {
-
+        inventory.add(item);
     }
 
-    // ⭐ BONUS 2: odebrání itemu
+
     public void removeItem(int index) {
-        // hint: pozor na to, aby to nespadlo pokud nebude existovat
-
+        if (index >= 0 && index < inventory.size()) {
+            inventory.remove(index);
+            System.out.println("Předmět byl odstraněn.");
+        } else {
+            System.out.println("Chyba: Předmět na indexu " + index + " neexistuje!");
+        }
     }
 
-    // 🎓 ZÁKLAD 2: výpis postavy - jmeno, hp, attack (bez itemů))
     public void printInfo() {
+        System.out.println("Name: " + name + " Hp: " + hp + " Attack: " + attack);
+        for (int  i = 0; i < inventory.size(); i++) {
+            System.out.println(i + "." + inventory.get(i));
+        }
+    }
 
-        // ⭐ BONUS 1:
-        // vypiš o inventář a to očíslovaně (1. item)
+    public int getHp() {
+        return hp;
+    }
+    public String getName(){
+        return name;
+    }
+    public int getAttack(){
+        return attack;
+    }
+    public ArrayList<String> getInventory(){
+        return inventory;
+    }
+    public void setHp(int hp){
+        this.hp = hp;
     }
 }
